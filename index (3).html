@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Cosmos V5.1 PRO MAX - Simulator Tata Surya Bercincin Lengkap</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #020208; font-family: 'Courier New', Courier, monospace; user-select: none; color: #00f0ff; }
+        canvas { display: block; z-index: 1; }
+        
+        /* GAYA GLOBAL HUD FUTURISTIK */
+        .hud-panel {
+            position: absolute;
+            background: rgba(6, 4, 20, 0.9);
+            border: 2px solid #00f0ff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.1);
+            backdrop-filter: blur(15px);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        h1, h2 { font-size: 16px; margin: 0 0 12px 0; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 10px #00f0ff; text-align: center; color: #00f0ff; border-bottom: 2px solid #00f0ff; padding-bottom: 8px;}
+        h1 { color: #ff007f; border-color: #ff007f; text-shadow: 0 0 10px #ff007f; }
+        p { font-size: 12px; margin: 8px 0; color: #a5a5d0; line-height: 1.4; }
+        b { color: #00f0ff; }
+
+        /* PANEL KIRI: INFORMASI & TELEMETRI */
+        #control-deck {
+            top: 25px;
+            left: 25px;
+            width: 320px;
+        }
+        
+        .desc-container {
+            margin: 15px 0;
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 8px;
+            padding: 12px;
+        }
+        #desc-box {
+            font-size: 12px;
+            color: #ffffff;
+            text-align: justify;
+            min-height: 90px;
+        }
+
+        /* PANEL KANAN: INTEGRATED GAME KUIS */
+        #quiz-deck {
+            top: 25px;
+            right: 25px;
+            width: 340px;
+            border-color: #00ffaa;
+            box-shadow: 0 0 30px rgba(0, 255, 170, 0.25);
+        }
+        #quiz-deck h2 { color: #00ffaa; border-color: #00ffaa; text-shadow: 0 0 10px #00ffaa; }
+        
+        .quiz-option {
+            width: 100%;
+            background: rgba(0, 255, 170, 0.08);
+            border: 1px solid #00ffaa;
+            color: #00ffaa;
+            padding: 10px;
+            margin: 6px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 11.5px;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover { background: #00ffaa; color: #000; box-shadow: 0 0 12px #00ffaa; font-weight: bold; }
+        
+        #quiz-feedback {
+            font-weight: bold;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+            min-height: 18px;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(0, 255, 170, 0.4);
+            font-size: 11px;
+        }
+
+        /* PANEL KONTROL BAWAH (ACTION BAR) */
+        #action-bar {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            background: rgba(6, 4, 20, 0.9);
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 2px solid #ff007f;
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.3);
+            z-index: 10;
+        }
+        
+        button.nav-btn {
+            background: rgba(255, 0, 127, 0.1);
+            border: 1px solid #ff007f;
+            color: #ff007f;
+            padding: 8px 16px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+        button.nav-btn:hover { background: #ff007f; color: #000; box-shadow: 0 0 15px #ff007f; }
+        button.nav-btn.active { background: #00f0ff; color: #000; border-color: #00f0ff; box-shadow: 0 0 15px #00f0ff; }
+        
+        #btn-pause { background: rgba(0, 255, 170, 0.1); border-color: #00ffaa; color: #00ffaa; }
+        #btn-pause:hover { background: #00ffaa; color: #000; box-shadow: 0 0 15px #00ffaa; }
+        #btn-pause.paused { background: #ff007f; border-color: #ff007f; color: #fff; box-shadow: 0 0 15px #ff007f; }
+
+        .slider-ui { width: 100%; margin: 6px 0; accent-color: #ff007f; }
+    </style>
+</head>
+<body>
+
+    <div id="control-deck" class="hud-panel">
+        <h1>🌌 CYBER-COSMOS PRO</h1>
+        <p>🛸 <b>TARGET DIKUNCI:</b> <span id="target-display" style="color:#fff; font-weight:bold;">Matahari</span></p>
+        <p>⚡ <b>KECEPATAN ORBIT:</b> <span id="speed-indicator">1.0x</span></p>
+        <input type="range" id="speed-slider" class="slider-ui" min="0" max="4" step="0.1" value="1">
+        
+        <div class="desc-container">
+            <p style="color: #00f0ff; font-weight: bold; margin: 0 0 6px 0;">🪐 PENGERTIAN OBJEK:</p>
+            <div id="desc-box">Matahari adalah bintang pusat Tata Surya kita yang menghasilkan energi panas dan cahaya sendiri melalui reaksi fusi nuklir. Gravitasi masifnya menjaga seluruh planet tetap mengorbit dengan stabil.</div>
+        </div>
+
+        <div style="border: 1px dashed rgba(255,0,127,0.4); padding: 10px; border-radius: 8px; background: rgba(255,0,127,0.02);">
+            <div style="font-size: 11px; font-weight: bold; margin-bottom: 5px; color: #ff007f;">🛰️ TELEMETRI SISTEM</div>
+            <p>Suhu Wilayah: <span id="tel-temp" style="color:#fff;">15,000,000°C</span></p>
+            <p>Rotasi Poros: <span id="tel-rot" style="color:#fff;">0.002 rad/s</span></p>
+            <p>Status Simulasi: <span id="tel-status" style="color:#00ffaa; font-weight:bold;">BERJALAN</span></p>
+        </div>
+    </div>
+
+    <div id="quiz-deck" class="hud-panel">
+        <h2>🎮 KUIS KOSMIK</h2>
+        <div id="quiz-container">
+            <p id="quiz-question" style="color: #fff; font-weight: bold; min-height: 45px;">Memuat pertanyaan...</p>
+            <div id="quiz-options-box"></div>
+            <div id="quiz-feedback"></div>
+            <div class="score-board">
+                <span>Pertanyaan: <b id="quiz-progress">1/5</b></span>
+                <span>Skor Kamu: <b id="quiz-score" style="color:#00ffaa;">0</b></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="action-bar">
+        <button id="btn-pause" class="nav-btn">Pause Orbit</button>
+        <button id="btn-view" class="nav-btn">Cinematic Cam</button>
+        <button id="btn-mode" class="nav-btn">Hologram Mode</button>
+        <button id="btn-meteor" class="nav-btn">Hujan Meteor</button>
+        <button id="btn-reset" class="nav-btn">Reset View</button>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // --- 1. SETUP THREE.JS ENGINE ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        document.body.appendChild(renderer.domElement);
+
+        // --- 2. BILLBOARD LABELS ---
+        function create3DLabel(text, isSun = false) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(0, 0, 0, 0)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.font = 'Bold 85px "Courier New", monospace';
+            ctx.fillStyle = isSun ? '#ff3300' : '#00f0ff';
+            ctx.shadowBlur = 25; ctx.shadowColor = ctx.fillStyle;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(text.toUpperCase(), 512, 128);
+            
+            const texture = new THREE.CanvasTexture(canvas);
+            const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.scale.set(16, 4, 1);
+            return sprite;
+        }
+
+        // --- 3. PROSEDURAL TEXTURE GENERATOR ---
+        function generateAdvancedTexture(name, baseHex, detailHex) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.fillStyle = baseHex;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (name === 'Matahari') {
+                for (let i = 0; i < 80; i++) {
+                    ctx.globalAlpha = Math.random() * 0.4;
+                    ctx.fillStyle = i % 2 === 0 ? '#ff5500' : '#ffcc00';
+                    ctx.fillRect(Math.random() * canvas.width, 0, Math.random() * 60, canvas.height);
+                }
+            } else if (name === 'Jupiter' || name === 'Saturnus' || name === 'Uranus' || name === 'Neptunus') {
+                // Tekstur Raksasa Gas/Es (Bergaris Atmosfer)
+                for (let i = 0; i < 60; i++) {
+                    ctx.globalAlpha = Math.random() * 0.5;
+                    ctx.fillStyle = Math.random() > 0.4 ? baseHex : detailHex;
+                    ctx.fillRect(0, Math.random() * canvas.height, canvas.width, Math.random() * 35 + 5);
+                }
+            } else if (name === 'Merkurius' || name === 'Venus' || name === 'Bumi' || name === 'Mars') {
+                // Tekstur Planet Terestrial (Berbatu/Bercak)
+                ctx.fillStyle = detailHex;
+                for (let i = 0; i < 40; i++) {
+                    ctx.globalAlpha = 0.6;
+                    ctx.beginPath();
+                    ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, Math.random()*90+20, 0, Math.PI*2);
+                    ctx.fill();
+                }
+            }
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // --- 4. NEW FEATURE: PREMIUM CONCENTRIC RING TEXTURE GENERATOR ---
+        // Fungsi canggih untuk membuat tekstur cincin melingkar dengan celah fisis fiktif
+        function generatePremiumRingTexture(type) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 1; // 1D Profile mapping
+            const ctx = canvas.getContext('2d');
+            
+            const grad = ctx.createLinearGradient(0, 0, 1024, 0);
+            
+            if (type === 'saturn') {
+                // Profil Cincin Saturnus Kompleks (Banyak celah, sangat terang/luas)
+                grad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+                grad.addColorStop(0.1, 'rgba(164, 137, 101, 0.3)'); // Cincin C redup
+                grad.addColorStop(0.2, 'rgba(227, 194, 132, 0.9)'); // Cincin B tebal/terang
+                grad.addColorStop(0.55, 'rgba(0, 0, 0, 0)');        // Cassini Division (Celah)
+                grad.addColorStop(0.6, 'rgba(190, 165, 125, 0.8)');  // Cincin A
+                grad.addColorStop(0.85, 'rgba(130, 110, 85, 0.2)');   // Encke Gap (Celah tipis)
+                grad.addColorStop(0.9, 'rgba(170, 145, 110, 0.5)');  // Batas terluar
+                grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+            } else if (type === 'jupiter') {
+                // Profil Cincin Jupiter Redup (Sangat tipis, debu halus)
+                grad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+                grad.addColorStop(0.5, 'rgba(150, 130, 100, 0.2)'); // Redup seragam
+                grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+            } else if (type === 'uranus') {
+                // Profil Cincin Uranus Gelap (Berlapis, partikel besar/kerikil)
+                grad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+                for(let i=0; i<5; i++) { // Buat 5 lapisan gelap tajam
+                    grad.addColorStop(0.1 + i*0.15, 'rgba(60, 70, 80, 0.7)'); 
+                    grad.addColorStop(0.15 + i*0.15, 'rgba(10, 10, 15, 0.1)'); // Celah gelap
+                }
+                grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+            } else if (type === 'neptune') {
+                // Profil Cincin Neptunus Samar (Arc-like, es dan debu)
+                grad.addColorStop(0.0, 'rgba(0, 0, 0, 0)');
+                grad.addColorStop(0.2, 'rgba(100, 130, 170, 0.15)'); // Sangat samar kebiruan es
+                grad.addColorStop(0.4, 'rgba(0, 0, 0, 0)');          // Celah luas
+                grad.addColorStop(0.7, 'rgba(100, 130, 170, 0.2)');  // Lapisan samar kedua
+                grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+            }
+            
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1024, 1);
+            
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        // --- 5. DEKORASI BINTANG LATAR BELAKANG ---
+        const starGroup = new THREE.Group();
+        const addStars = (qty, size, color) => {
+            const geo = new THREE.BufferGeometry(); const pos = new Float32Array(qty * 3);
+            for(let i=0; i<qty*3; i++) pos[i] = (Math.random() - 0.5) * 800;
+            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const mat = new THREE.PointsMaterial({ color: color, size: size, transparent: true, opacity: 0.8 });
+            starGroup.add(new THREE.Points(geo, mat));
+        };
+        addStars(1500, 0.4, 0x00f0ff); addStars(1000, 0.6, 0xff007f);
+        scene.add(starGroup);
+
+        // --- 6. LIGHTING SYSTEM ---
+        const sunLight = new THREE.PointLight(0xffffff, 6, 600, 0.1); scene.add(sunLight);
+        const ambientLight = new THREE.AmbientLight(0x151535); scene.add(ambientLight);
+
+        // --- 7. DATABASE PLANET (LENGKAP 8 PLANET) ---
+        const planetData = [
+            { name: "Merkurius", radius: 0.5, dist: 10, speed: 0.022, texType: 'rock', base: '#4b4b50', detail: '#1e1e22', temp: '430°C', rotSpd: '0.003 rad/s', desc: "Merkurius adalah planet terkecil di Tata Surya dan letaknya paling dekat dengan Matahari. Suhu di permukaannya berfluktuasi ekstrem antara siang dan malam karena tidak memiliki atmosfer pelindung." },
+            { name: "Venus",     radius: 0.8, dist: 14, speed: 0.016, texType: 'rock', base: '#e69c55', detail: '#7c3f15', temp: '465°C', rotSpd: '0.001 rad/s', desc: "Venus memegang predikat sebagai planet terpanas di Tata Surya kita. Atmosfernya dipenuhi lapisan gas karbon dioksida tebal murni yang memerangkap panas Matahari dalam efek rumah kaca ekstrem." },
+            { name: "Bumi",      radius: 0.9, dist: 19, speed: 0.012, texType: 'rock', base: '#103454', detail: '#224418', temp: '15°C',  rotSpd: '0.015 rad/s', desc: "Bumi adalah satu-satunya rumah kehidupan biologis terbukti. Kaya air cair, atmosfer beroksigen, serta memiliki perisai magnetik tangguh dari radiasi kosmik.", hasAtmosphere: true },
+            { name: "Mars",      radius: 0.6, dist: 24, speed: 0.009, texType: 'rock', base: '#b04225', detail: '#521406', temp: '-60°C', rotSpd: '0.013 rad/s', desc: "Dijuluki 'Planet Merah' karena besi oksida berkarat di permukaannya. Mars memiliki ngarai raksasa dan cadangan kawah es purba di kutub porosnya." },
+            { name: "Jupiter",   radius: 2.1, dist: 32, speed: 0.006, texType: 'gas',  base: '#d4a373', detail: '#66462c', temp: '-108°C',rotSpd: '0.036 rad/s', desc: "Jupiter adalah planet terbesar, raksasa gas dengan massa dua kali lipat dari seluruh planet digabungkan. Memiliki sistem cincin yang sangat redup dan tipis, sebagian besar terdiri dari debu halus.", hasRings: true, ringType: 'jupiter' },
+            { name: "Saturnus",  radius: 1.6, dist: 40, speed: 0.004, texType: 'gas',  base: '#e3c284', detail: '#94753b', temp: '-139°C',rotSpd: '0.033 rad/s', desc: "Saturnus adalah raksasa gas indah dengan sistem cincin kosmik menakjubkan. Cincinnya sangat luas, terang, dan mudah dilihat karena terbuat dari miliaran bongkahan es dan batuan.", hasRings: true, ringType: 'saturn' },
+            { name: "Uranus",    radius: 1.1, dist: 48, speed: 0.003, texType: 'gas',  base: '#70d6ff', detail: '#2081a7', temp: '-224°C',rotSpd: '0.028 rad/s', desc: "Planet es raksasa yang tampak cyan eksotis. Uranus memiliki keunikan rotasi miring ekstrem, serta cincin gelap berlapis yang terdiri dari partikel besar berukuran kerikil hingga batu.", hasRings: true, ringType: 'uranus', verticalRing: true },
+            { name: "Neptunus",  radius: 1.0, dist: 55, speed: 0.002, texType: 'gas',  base: '#274687', detail: '#121b40', temp: '-214°C',rotSpd: '0.030 rad/s', desc: "Planet terluar berwarna biru samudra yang diterjang badai angin supersonik mengerikan. Memiliki cincin redup dan samar, sebagian besar terbuat dari partikel es dan debu.", hasRings: true, ringType: 'neptune' }
+        ];
+
+        // Matahari
+        const sunTex = generateAdvancedTexture('Matahari', '#ff7700', '#ff0000');
+        const sunGeo = new THREE.SphereGeometry(3.6, 32, 32);
+        const sunMat = new THREE.MeshBasicMaterial({ map: sunTex });
+        const sun = new THREE.Mesh(sunGeo, sunMat);
+        sun.userData = { name: "Matahari", temp: "15,000,000°C", rotSpd: "0.002 rad/s", desc: "Matahari adalah bintang pusat Tata Surya kita yang menghasilkan energi panas dan cahaya sendiri melalui reaksi fusi nuklir. Gravitasi masifnya menjaga seluruh planet tetap mengorbit dengan stabil." };
+        scene.add(sun);
+
+        const sunLabel = create3DLabel("Matahari", true); sunLabel.position.y = 6.2; sun.add(sunLabel);
+
+        const glowGeo = new THREE.SphereGeometry(4.3, 32, 32);
+        const glowMat = new THREE.MeshBasicMaterial({ color: '#ff4400', transparent: true, opacity: 0.25, side: THREE.BackSide });
+        const sunGlow = new THREE.Mesh(glowGeo, glowMat); scene.add(sunGlow);
+
+        const planetElements = [];
+        const clickableTargets = [sun];
+
+        planetData.forEach((data) => {
+            const orbitGroup = new THREE.Group();
+            scene.add(orbitGroup);
+
+            // Garis Lintasan Orbit
+            const orbitGeo = new THREE.RingGeometry(data.dist - 0.06, data.dist + 0.06, 64);
+            const orbitMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.15 });
+            const orbitLine = new THREE.Mesh(orbitGeo, orbitMat); orbitLine.rotation.x = Math.PI / 2; scene.add(orbitLine);
+
+            // Objek Visual 3D Planet
+            const tex = generateAdvancedTexture(data.name, data.base, data.detail);
+            const planetGeo = new THREE.SphereGeometry(data.radius, 32, 32);
+            const planetMat = new THREE.MeshStandardMaterial({ 
+                map: tex, roughness: 0.5, metalness: 0.2,
+                emissive: new THREE.Color(0x00f0ff), emissiveMap: tex, emissiveIntensity: 0.15
+            });
+            
+            const planet = new THREE.Mesh(planetGeo, planetMat);
+            planet.position.x = data.dist;
+            planet.userData = { name: data.name, temp: data.temp, rotSpd: data.rotSpd, desc: data.desc };
+
+            // Papan Nama Raksasa di atas Planet
+            const nameLabel = create3DLabel(data.name, false);
+            nameLabel.position.y = data.radius + 2.4; planet.add(nameLabel);
+
+            // HITBOX GAIB SENSOR KLIK NYAMAN MOUSE
+            const hitboxRadius = Math.max(data.radius * 3.0, 2.2); 
+            const hitboxGeo = new THREE.SphereGeometry(hitboxRadius, 16, 16);
+            const hitboxMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 });
+            const hitbox = new THREE.Mesh(hitboxGeo, hitboxMat);
+            hitbox.userData = planet.userData; planet.add(hitbox); clickableTargets.push(hitbox);
+
+            if (data.hasAtmosphere) {
+                const atmosGeo = new THREE.SphereGeometry(data.radius * 1.15, 32, 32);
+                const atmosMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.3, side: THREE.BackSide });
+                planet.add(new THREE.Mesh(atmosGeo, atmosMat));
+            }
+
+            // =========================================================================
+            // 🔥 SOLUSI UTAMA: KONSTRUKSI SISTEM CINCIN UNIK PER PLANET RAKSASA
+            // =========================================================================
+            if (data.hasRings) {
+                const ringTex = generatePremiumRingTexture(data.ringType);
+                
+                // Atur proporsi jari-jari cincin fisis berdasarkan jenis planetnya masing-masing
+                let rInner = data.radius + 0.6;
+                let rOuter = data.radius + 2.2;
+                if (data.ringType === 'jupiter') { rInner = data.radius + 0.4; rOuter = data.radius + 1.2; } // Tipis
+                if (data.ringType === 'uranus') { rInner = data.radius + 0.5; rOuter = data.radius + 1.8; }  
+                if (data.ringType === 'neptune') { rInner = data.radius + 0.7; rOuter = data.radius + 1.5; } // Redup
+                
+                const ringGeo = new THREE.RingGeometry(rInner, rOuter, 64);
+                
+                // Gunakan MeshStandardMaterial agar merespon cahaya matahari dengan keren
+                const ringMat = new THREE.MeshStandardMaterial({ 
+                    map: ringTex, 
+                    side: THREE.DoubleSide, 
+                    transparent: true, 
+                    // Atur tingkat transparansi fisis awal berdasarkan jenis
+                    opacity: data.ringType === 'saturn' ? 0.8 : (data.ringType === 'uranus' ? 0.7 : 0.4),
+                    roughness: 0.8
+                });
+                
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                
+                if (data.verticalRing) {
+                    // Uranus: Cincin Miring Vertikal Ekstrem
+                    ring.rotation.y = Math.PI / 4;
+                    ring.rotation.x = Math.PI / 1.1; 
+                } else {
+                    // Jupiter, Saturnus, Neptunus: Cincin Horizontal Estetik Miring Sedikit
+                    ring.rotation.x = Math.PI / 2.3;
+                }
+                planet.add(ring);
+            }
+
+            orbitGroup.add(planet);
+            planetElements.push({ mesh: planet, group: orbitGroup, speed: data.speed, material: planetMat });
+        });
+
+        // --- 8. CONTROLS & STATES ENGINE ---
+        const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+        camera.position.set(0, 40, 65);
+
+        let targetObject = sun; let isCinematic = false; let hologramMode = false; let isPaused = false;
+        let speedFactor = 1.0; let lastActiveSpeed = 1.0;
+
+        // Efek Partikel Hujan Meteor
+        let meteorsActive = false; const mCount = 40; const mGeo = new THREE.BufferGeometry(); const mPositions = new Float32Array(mCount * 3);
+        for(let i=0; i<mCount*3; i+=3) { mPositions[i] = (Math.random() - 0.5) * 120; mPositions[i+1] = Math.random() * 40 + 20; mPositions[i+2] = (Math.random() - 0.5) * 120; }
+        mGeo.setAttribute('position', new THREE.BufferAttribute(mPositions, 3));
+        const mMat = new THREE.PointsMaterial({ color: 0xff007f, size: 0.8, transparent: true, opacity: 0 });
+        const meteorField = new THREE.Points(mGeo, mMat); scene.add(meteorField);
+
+        // --- 9. LOOP ANIMASI UTAMA SIMULASI ---
+        const worldPosition = new THREE.Vector3();
+        function animate() {
+            requestAnimationFrame(animate);
+            sun.rotation.y += 0.002;
+            
+            planetElements.forEach((p) => {
+                p.mesh.rotation.y += 0.01; 
+                p.group.rotation.y += p.speed * speedFactor; 
+            });
+
+            if (meteorsActive) {
+                const arr = meteorField.geometry.attributes.position.array;
+                for (let i = 0; i < mCount; i++) {
+                    let idx = i * 3; arr[idx] -= 0.2; arr[idx+1] -= 0.4;
+                    if (arr[idx+1] < -15) { arr[idx] = (Math.random() - 0.5) * 120; arr[idx+1] = 40; }
+                }
+                meteorField.geometry.attributes.position.needsUpdate = true;
+            }
+
+            if (targetObject) {
+                targetObject.getWorldPosition(worldPosition);
+                controls.target.lerp(worldPosition, 0.05);
+                
+                if (isCinematic && targetObject !== sun) {
+                    const time = Date.now() * 0.0004;
+                    camera.position.x = worldPosition.x + Math.cos(time) * 6;
+                    camera.position.z = worldPosition.z + Math.sin(time) * 6;
+                    camera.position.y = worldPosition.y + 2.5;
+                }
+            }
+
+            // BILLBOARDING LABELS SINKRONISASI SUDUT PANDANG KAMERA
+            sunLabel.quaternion.copy(camera.quaternion);
+            planetElements.forEach(p => p.mesh.children[0].quaternion.copy(camera.quaternion));
+
+            controls.update(); renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- 10. SENSOR KLIK RAYCASTER ---
+        const raycaster = new THREE.Raycaster(); const mouse = new THREE.Vector2();
+        window.addEventListener('click', (event) => {
+            if (event.target.tagName === 'BUTTON' || event.target.tagName === 'INPUT' || event.target.classList.contains('quiz-option')) return;
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1; mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(clickableTargets);
+            if (intersects.length > 0) {
+                const clickedHitbox = intersects[0].object;
+                targetObject = clickedHitbox.parent ? clickedHitbox.parent : clickedHitbox;
+                document.getElementById('target-display').innerText = clickedHitbox.userData.name;
+                document.getElementById('tel-temp').innerText = clickedHitbox.userData.temp;
+                document.getElementById('tel-rot').innerText = clickedHitbox.userData.rotSpd;
+                document.getElementById('desc-box').innerText = clickedHitbox.userData.desc;
+            }
+        });
+
+        // --- 11. ACTION JALUR PANEL BUTTONS ---
+        const btnPause = document.getElementById('btn-pause');
+        function toggleSimulationPause() {
+            isPaused = !isPaused;
+            if (isPaused) {
+                lastActiveSpeed = speedFactor; speedFactor = 0;
+                btnPause.innerText = "Play Orbit"; btnPause.classList.add('paused');
+                document.getElementById('tel-status').innerText = "PAUSED"; document.getElementById('tel-status').style.color = "#ff007f";
+            } else {
+                speedFactor = lastActiveSpeed === 0 ? 1.0 : lastActiveSpeed;
+                btnPause.innerText = "Pause Orbit"; btnPause.classList.remove('paused');
+                document.getElementById('tel-status').innerText = "BERJALAN"; document.getElementById('tel-status').style.color = "#00ffaa";
+            }
+        }
+        btnPause.addEventListener('click', toggleSimulationPause);
+        window.addEventListener('keydown', (e) => { if (e.code === 'Space') { e.preventDefault(); toggleSimulationPause(); } });
+
+        const speedSlider = document.getElementById('speed-slider');
+        speedSlider.addEventListener('input', (e) => {
+            let val = parseFloat(e.target.value);
+            if (isPaused) { lastActiveSpeed = val; } else { speedFactor = val; }
+            document.getElementById('speed-indicator').innerText = val.toFixed(1) + "x";
+        });
+
+        const btnView = document.getElementById('btn-view');
+        btnView.addEventListener('click', () => { isCinematic = !isCinematic; btnView.classList.toggle('active', isCinematic); });
+
+        const btnMode = document.getElementById('btn-mode');
+        btnMode.addEventListener('click', () => {
+            hologramMode = !hologramMode; btnMode.classList.toggle('active', hologramMode);
+            planetElements.forEach(p => { if(p.mesh.material) p.mesh.material.wireframe = hologramMode; });
+            if(sun.material) sun.material.wireframe = hologramMode; sunGlow.visible = !hologramMode;
+        });
+
+        const btnMeteor = document.getElementById('btn-meteor');
+        btnMeteor.addEventListener('click', () => { meteorsActive = !meteorsActive; btnMeteor.classList.toggle('active', meteorsActive); mMat.opacity = meteorsActive ? 0.85 : 0; });
+
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            targetObject = sun; isCinematic = false; btnView.classList.remove('active'); camera.position.set(0, 40, 65);
+            document.getElementById('target-display').innerText = "Matahari";
+            document.getElementById('tel-temp').innerText = sun.userData.temp; document.getElementById('tel-rot').innerText = sun.userData.rotSpd; document.getElementById('desc-box').innerText = sun.userData.desc;
+        });
+
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+
+        // --- 12. SISTEM KUIS GAME KOSMIK ---
+        const quizQuestions = [
+            { q: "Manakah raksasa gas terbesar di Tata Surya yang punya ciri khas badai bintik merah raksasa?", a: ["Saturnus", "Jupiter", "Neptunus", "Mars"], correct: 1 },
+            { q: "Mengapa Venus suhunya lebih panas dari Merkurius padahal jaraknya lebih jauh?", a: ["Atmosfer CO2 sangat tebal", "Banyak lava aktif", "Rotasi super cepat", "Fusi nuklir internal"], correct: 0 },
+            { q: "Bahan utama penyusun sistem cincin megah planet Saturnus adalah...", a: ["Lava cair pijar", "Gas besi murni", "Bongkahan es air & debu", "Nitrogen padat"], correct: 2 },
+            { q: "Nama gunung berapi mati tertinggi di planet Mars (dan se-Tata Surya) adalah...", a: ["Mount Everest", "Olympus Mons", "Mauna Kea", "Gunung Krakatau"], correct: 1 },
+            { q: "Planet mana yang tidak memiliki atmosfer, sehingga suhunya berfluktuasi sangat ekstrem?", a: ["Bumi", "Venus", "Merkurius", "Jupiter"], correct: 2 }
+        ];
+
+        let currentQuestionIndex = 0; let score = 0;
+        function loadQuizQuestion() {
+            const feedbackEl = document.getElementById('quiz-feedback'); feedbackEl.innerText = ""; 
+            if (currentQuestionIndex >= quizQuestions.length) {
+                document.getElementById('quiz-question').innerText = "KUIS SELESAI!";
+                document.getElementById('quiz-options-box').innerHTML = `<button class="quiz-option" style="text-align:center; font-weight:bold; background:#00ffaa; color:#000;" onclick="location.reload()">MAIN LAGI (RESET APP)</button>`;
+                document.getElementById('quiz-progress').innerText = "5/5"; return;
+            }
+            const currentData = quizQuestions[currentQuestionIndex];
+            document.getElementById('quiz-progress').innerText = (currentQuestionIndex + 1) + "/" + quizQuestions.length;
+            document.getElementById('quiz-question').innerText = currentData.q;
+            const optionsBox = document.getElementById('quiz-options-box'); optionsBox.innerHTML = ""; 
+            currentData.a.forEach((optionText, idx) => {
+                const button = document.createElement('button'); button.className = 'quiz-option';
+                button.innerText = `${String.fromCharCode(65 + idx)}. ${optionText}`;
+                button.addEventListener('click', () => checkUserAnswer(idx)); optionsBox.appendChild(button);
+            });
+        }
+
+        function checkUserAnswer(selectedIndex) {
+            const currentData = quizQuestions[currentQuestionIndex]; const feedbackEl = document.getElementById('quiz-feedback');
+            const options = document.querySelectorAll('.quiz-option'); options.forEach(btn => btn.disabled = true);
+            if (selectedIndex === currentData.correct) {
+                score += 20; document.getElementById('quiz-score').innerText = score;
+                feedbackEl.innerText = "✓ JAWABAN BENAR! (+20 Poin)"; feedbackEl.style.color = "#00ffaa";
+            } else {
+                feedbackEl.innerText = `✗ SALAH! (Kunci: ${currentData.a[currentData.correct]})`; feedbackEl.style.color = "#ff007f";
+            }
+            setTimeout(() => { currentQuestionIndex++; loadQuizQuestion(); }, 2000);
+        }
+        loadQuizQuestion();
+    </script>
+</body>
+</html>
